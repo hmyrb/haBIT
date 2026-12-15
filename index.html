@@ -1,0 +1,1822 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#6d597a" />
+  <title>haBIT — Retro Alışkanlık & Su Takibi</title>
+  <style>
+    :root {
+      --bg: #f6efe0;
+      --surface: #fcfaf5;
+      --surface-2: #ece4d0;
+      --ink: #2c2733;
+      --muted: #6e6778;
+      --line: #d8ccb4;
+      --accent: #7c5dfa;
+      --accent-soft: #ece6ff;
+      --water: #2b8cbe;
+      --water-soft: #dceff8;
+      --danger: #c94a5a;
+      --danger-soft: #fbe6e9;
+      --shadow: 0 6px 18px rgba(44, 39, 51, 0.05);
+    }
+    body.dark {
+      --bg: #17151f;
+      --surface: #201d2b;
+      --surface-2: #292538;
+      --ink: #ece8f5;
+      --muted: #a39bb5;
+      --line: #38334a;
+      --accent: #9b82ff;
+      --accent-soft: #2e2747;
+      --water: #4ea8de;
+      --water-soft: #1d3547;
+      --danger: #e06c75;
+      --danger-soft: #382229;
+      --shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Courier New", Courier, monospace;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(44, 39, 51, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(44, 39, 51, 0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      min-height: 100vh;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    body.dark {
+      background-image:
+        linear-gradient(to right, rgba(236, 232, 245, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(236, 232, 245, 0.04) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    .sticky-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--line);
+      transition: background 0.22s ease, border-color 0.22s ease;
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .retro-btn {
+      border: 1.5px solid var(--line);
+      background: var(--surface-2);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .retro-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .retro-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .retro-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .retro-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .retro-btn.primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+      background: var(--accent);
+    }
+
+    .retro-btn.danger {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .brand-logo {
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 10px;
+      border: 1.5px solid var(--line);
+      background: var(--surface-2);
+    }
+
+    .brand-logo span {
+      color: var(--accent);
+    }
+
+    .date-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 5px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 13, 24, 0.42);
+      z-index: 50;
+      display: none;
+    }
+
+    .backdrop.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 265px;
+      background: var(--surface);
+      border-right: 1.5px solid var(--line);
+      z-index: 60;
+      padding: 18px 15px;
+      transform: translateX(-102%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .drawer.open { transform: translateX(0); }
+
+    .drawer h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--line);
+    }
+
+    .drawer p {
+      margin: 0 0 6px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 16px 52px;
+    }
+
+    .retro-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 14px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-size: 1.18rem;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+    }
+
+    .month-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-title {
+      font-weight: 900;
+      font-size: 0.92rem;
+      min-width: 118px;
+      text-align: center;
+    }
+
+    .view-toggle {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input, select {
+      border: 1.5px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 8px 11px;
+      border-radius: 10px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    input[type="text"] { flex: 1; min-width: 170px; }
+    input[type="number"] { width: 86px; }
+
+    .palette-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .palette-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1.5px solid rgba(0, 0, 0, 0.22);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .swatch:hover { transform: scale(1.1); }
+
+    .swatch.active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+    }
+
+    .habit-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .habit-title {
+      font-weight: 900;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .color-chip {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .habit-meta {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .inline-panel {
+      margin-bottom: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(30px, 1fr));
+      gap: 5px;
+    }
+
+    .day-box {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--surface-2);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .day-box:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+    }
+
+    .day-box.done {
+      color: #fff;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .day-box.partial {
+      background: var(--surface);
+      border-width: 2px;
+      font-weight: 800;
+    }
+
+    .day-box.today::after {
+      content: "";
+      position: absolute;
+      bottom: 3px;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .day-box.selected {
+      box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--ink);
+      z-index: 2;
+    }
+
+    .list-summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 10px 12px;
+    }
+
+    .bar-track {
+      flex: 1;
+      min-width: 120px;
+      height: 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .counter-bar {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.83rem;
+    }
+
+    .stopwatch-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stopwatch-time {
+      font-weight: 900;
+      font-size: 0.94rem;
+    }
+
+    .water-stage {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .jugs-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .jug-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .jug-cap {
+      width: 34px;
+      height: 11px;
+      background: var(--accent);
+      border: 1.5px solid var(--line);
+      border-radius: 4px 4px 1px 1px;
+    }
+
+    .jug-neck {
+      width: 44px;
+      height: 10px;
+      background: var(--water-soft);
+      border-left: 1.5px solid var(--line);
+      border-right: 1.5px solid var(--line);
+    }
+
+    .jug-body {
+      position: relative;
+      width: 92px;
+      height: 148px;
+      background: var(--water-soft);
+      border: 1.5px solid var(--line);
+      border-radius: 8px 8px 14px 14px;
+      overflow: hidden;
+    }
+
+    .jug-liquid {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--water);
+      transition: height 0.35s ease;
+    }
+
+    .jug-wave {
+      position: absolute;
+      top: -6px;
+      left: 0;
+      width: 200%;
+      height: 8px;
+      background: repeating-linear-gradient(
+        to right,
+        rgba(255, 255, 255, 0.45) 0px,
+        rgba(255, 255, 255, 0.45) 10px,
+        transparent 10px,
+        transparent 20px
+      );
+      animation: calmWave 2.4s linear infinite;
+    }
+
+    @keyframes calmWave {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .jug-pct {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: var(--ink);
+      text-shadow: 0 1px 6px var(--surface);
+    }
+
+    .water-big {
+      font-size: 1.42rem;
+      font-weight: 900;
+      color: var(--water);
+      margin: 4px 0 10px;
+    }
+
+    .water-btn-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .water-add-btn {
+      background: var(--water);
+      border-color: var(--water);
+      color: #fff;
+    }
+
+    .water-add-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      background: var(--water);
+    }
+
+    .explore-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .template-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .template-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    @media (max-width: 580px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .water-stage { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+      .jugs-row, .water-btn-group { justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="sticky-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <button type="button" class="retro-btn" id="menu-open" aria-label="Menü">☰</button>
+        <div class="brand-logo">ha<span>BİT</span></div>
+        <span class="date-tag" id="topbar-date"></span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Bölümler">
+        <button type="button" class="tab-btn active" data-view="habits">Alışkanlıklarım</button>
+        <button type="button" class="tab-btn" data-view="water">Su Takibi</button>
+        <button type="button" class="tab-btn" data-view="explore">Keşfet</button>
+      </nav>
+
+      <button type="button" class="retro-btn" id="theme-toggle" aria-label="Gece/Gündüz Modu">🌙 Gece</button>
+    </div>
+  </header>
+
+  <div class="backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer">
+    <h3>haBIT // Yedek</h3>
+    <p>Verilerini tek tıkla indir veya geri yükle.</p>
+    <button type="button" class="retro-btn" id="export-btn">Yedeği İndir</button>
+    <button type="button" class="retro-btn" id="import-btn">Yedekten Yükle</button>
+    <input type="file" id="import-file" accept=".json,application/json" style="display:none;" />
+  </aside>
+
+  <main class="wrap" id="app"></main>
+
+  <script>
+    const STORAGE_KEY = "habit_calm_retro_v2";
+    const MONTH_NAMES_TR = [
+      "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran",
+      "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"
+    ];
+
+    const COLOR_PALETTE = [
+      { name: "Pembe", hex: "#e06d94" },
+      { name: "Mor", hex: "#7c5dfa" },
+      { name: "Sarı", hex: "#d49b27" },
+      { name: "Turuncu", hex: "#e67e45" },
+      { name: "Mavi", hex: "#2b8cbe" },
+      { name: "Kırmızı", hex: "#c94a5a" }
+    ];
+
+    const EXPLORE_TEMPLATES = [
+      { title: "25 dk Odak Okuma", type: "timer", target: 25, unit: "dk", color: "#7c5dfa", tag: "SÜRELİ · ODAK" },
+      { title: "30 dk Yürüyüş", type: "timer", target: 30, unit: "dk", color: "#2b8cbe", tag: "SÜRELİ · HAREKET" },
+      { title: "20 Sayfa Kitap", type: "counter", target: 20, unit: "sayfa", color: "#e67e45", tag: "SAYAÇ · OKUMA" },
+      { title: "Dil Pratiği", type: "check", color: "#e06d94", tag: "TİKLİ · DİL" },
+      { title: "Cilt & Akşam Bakımı", type: "check", color: "#c94a5a", tag: "TİKLİ · RUTİN" },
+      { title: "Güneş Molası", type: "counter", target: 1, unit: "kez", color: "#d49b27", tag: "SAYAÇ · GÜNLÜK" }
+    ];
+
+    function cloneData(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDisplayDate(isoDate) {
+      const [yyyy, mm, dd] = isoDate.split("-");
+      return `${dd}/${mm}/${yyyy}`;
+    }
+
+    function getPreviousDateStr(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const prev = new Date(y, m - 1, d - 1);
+      const py = prev.getFullYear();
+      const pm = String(prev.getMonth() + 1).padStart(2, "0");
+      const pd = String(prev.getDate()).padStart(2, "0");
+      return `${py}-${pm}-${pd}`;
+    }
+
+    function getMonthDays(year, month1to12) {
+      const days = [];
+      const totalDays = new Date(year, month1to12, 0).getDate();
+      const mm = String(month1to12).padStart(2, "0");
+      for (let day = 1; day <= totalDays; day++) {
+        const dd = String(day).padStart(2, "0");
+        days.push(`${year}-${mm}-${dd}`);
+      }
+      return days;
+    }
+
+    function formatDuration(totalSeconds) {
+      const hrs = Math.floor(totalSeconds / 3600);
+      const mins = Math.floor((totalSeconds % 3600) / 60);
+      const secs = totalSeconds % 60;
+      const mm = String(mins).padStart(2, "0");
+      const ss = String(secs).padStart(2, "0");
+      return hrs > 0 ? `${hrs}:${mm}:${ss}` : `${mm}:${ss}`;
+    }
+
+    const defaultState = {
+      darkMode: false,
+      activeView: "habits",
+      viewMode: "grid",
+      selectedColor: "#7c5dfa",
+      habits: [
+        {
+          id: "h_1",
+          title: "Dil pratiği",
+          type: "check",
+          color: "#e06d94",
+          doneDates: ["2026-12-14", "2026-12-15"]
+        }
+      ],
+      water: {
+        targetMl: 2500,
+        logs: { "2026-12-15": 0 }
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return cloneData(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          darkMode: Boolean(parsed.darkMode),
+          activeView: parsed.activeView || "habits",
+          viewMode: parsed.viewMode === "list" ? "list" : "grid",
+          selectedColor: parsed.selectedColor || "#7c5dfa",
+          habits: Array.isArray(parsed.habits) ? parsed.habits : cloneData(defaultState.habits),
+          water: {
+            targetMl: parsed.water?.targetMl ?? 2000,
+            logs: parsed.water?.logs || {}
+          }
+        };
+      } catch {
+        return cloneData(defaultState);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch {}
+    }
+
+    let state = loadState();
+    const todayStr = getTodayStr();
+    const [todayYear, todayMonth] = todayStr.split("-").map(Number);
+
+    let viewYear = todayYear;
+    let viewMonth = todayMonth;
+    let selectedNumeric = { habitId: null, dateStr: todayStr };
+    let selectedWaterDate = todayStr;
+    let stopwatch = { habitId: null, elapsedSec: 0, running: false, lastTickMs: null };
+    let editingHabitId = null;
+    let confirmingDeleteId = null;
+
+    function applyTheme() {
+      document.body.classList.toggle("dark", state.darkMode);
+      const themeBtn = document.getElementById("theme-toggle");
+      if (themeBtn) {
+        themeBtn.textContent = state.darkMode ? "☀️ Gündüz" : "🌙 Gece";
+      }
+    }
+
+    applyTheme();
+
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyTheme();
+    });
+
+    function syncStopwatchElapsed() {
+      if (stopwatch.running && stopwatch.lastTickMs !== null) {
+        const now = Date.now();
+        const deltaSec = Math.floor((now - stopwatch.lastTickMs) / 1000);
+        if (deltaSec > 0) {
+          stopwatch.elapsedSec += deltaSec;
+          stopwatch.lastTickMs += deltaSec * 1000;
+        }
+      }
+    }
+
+    setInterval(() => {
+      if (!stopwatch.running || !stopwatch.habitId) return;
+      syncStopwatchElapsed();
+      const el = document.querySelector(`[data-sw-display="${stopwatch.habitId}"]`);
+      if (el) el.textContent = formatDuration(stopwatch.elapsedSec);
+    }, 500);
+
+    function toggleStopwatch(habitId) {
+      syncStopwatchElapsed();
+      if (stopwatch.habitId === habitId && stopwatch.running) {
+        stopwatch.running = false;
+        stopwatch.lastTickMs = null;
+      } else {
+        if (stopwatch.habitId !== habitId) {
+          stopwatch = { habitId, elapsedSec: 0, running: true, lastTickMs: Date.now() };
+        } else {
+          stopwatch.running = true;
+          stopwatch.lastTickMs = Date.now();
+        }
+      }
+      render();
+    }
+
+    function resetStopwatch(habitId) {
+      if (stopwatch.habitId === habitId) {
+        stopwatch = { habitId, elapsedSec: 0, running: false, lastTickMs: null };
+      }
+      render();
+    }
+
+    function applyStopwatchToHabit(habitId, targetDateStr) {
+      syncStopwatchElapsed();
+      const habit = state.habits.find((h) => h.id === habitId);
+      if (!habit) return;
+      const mins = stopwatch.elapsedSec > 0 ? Math.max(1, Math.round(stopwatch.elapsedSec / 60)) : 0;
+      if (mins > 0) {
+        habit.counts = habit.counts || {};
+        habit.counts[targetDateStr] = (habit.counts[targetDateStr] || 0) + mins;
+        selectedNumeric = { habitId, dateStr: targetDateStr };
+        saveState();
+      }
+      stopwatch = { habitId, elapsedSec: 0, running: false, lastTickMs: null };
+      render();
+    }
+
+    document.getElementById("topbar-date").textContent = formatDisplayDate(todayStr);
+
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+
+    function setDrawerOpen(open) {
+      drawer.classList.toggle("open", open);
+      backdrop.classList.toggle("open", open);
+    }
+
+    document.getElementById("menu-open").addEventListener("click", () => setDrawerOpen(true));
+    backdrop.addEventListener("click", () => setDrawerOpen(false));
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.activeView = btn.dataset.view;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("export-btn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `habit-yedek-${todayStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      setDrawerOpen(false);
+    });
+
+    const importFileInput = document.getElementById("import-file");
+    document.getElementById("import-btn").addEventListener("click", () => importFileInput.click());
+
+    importFileInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed.habits) || typeof parsed.water !== "object") return;
+          state = {
+            darkMode: Boolean(parsed.darkMode),
+            activeView: parsed.activeView || "habits",
+            viewMode: parsed.viewMode === "list" ? "list" : "grid",
+            selectedColor: parsed.selectedColor || "#7c5dfa",
+            habits: parsed.habits,
+            water: {
+              targetMl: parsed.water?.targetMl ?? 2000,
+              logs: parsed.water?.logs || {}
+            }
+          };
+          saveState();
+          applyTheme();
+          setDrawerOpen(false);
+          render();
+        } catch {}
+      };
+      reader.readAsText(file);
+      importFileInput.value = "";
+    });
+
+    function shiftMonth(delta) {
+      viewMonth += delta;
+      if (viewMonth < 1) { viewMonth = 12; viewYear -= 1; }
+      else if (viewMonth > 12) { viewMonth = 1; viewYear += 1; }
+      render();
+    }
+
+    function createToolbar(showViewToggle = false) {
+      const bar = document.createElement("div");
+      bar.className = "retro-card toolbar";
+      const isCurrentMonth = viewYear === todayYear && viewMonth === todayMonth;
+
+      bar.innerHTML = `
+        <div class="month-controls">
+          <button type="button" class="retro-btn" id="prev-month">◀</button>
+          <div class="month-title">${MONTH_NAMES_TR[viewMonth - 1]} ${viewYear}</div>
+          <button type="button" class="retro-btn" id="next-month">▶</button>
+          ${isCurrentMonth ? "" : `<button type="button" class="retro-btn" id="goto-today">Bugün</button>`}
+        </div>
+        ${showViewToggle ? `
+          <div class="view-toggle">
+            <button type="button" class="seg-btn ${state.viewMode === "grid" ? "active" : ""}" data-mode="grid">Günlük Görünüm</button>
+            <button type="button" class="seg-btn ${state.viewMode === "list" ? "active" : ""}" data-mode="list">Yüzdelik Görünüm</button>
+          </div>
+        ` : ""}
+      `;
+
+      bar.querySelector("#prev-month").addEventListener("click", () => shiftMonth(-1));
+      bar.querySelector("#next-month").addEventListener("click", () => shiftMonth(1));
+      const todayBtn = bar.querySelector("#goto-today");
+      if (todayBtn) {
+        todayBtn.addEventListener("click", () => {
+          viewYear = todayYear;
+          viewMonth = todayMonth;
+          selectedWaterDate = todayStr;
+          render();
+        });
+      }
+      if (showViewToggle) {
+        bar.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.viewMode = btn.dataset.mode;
+            saveState();
+            render();
+          });
+        });
+      }
+      return bar;
+    }
+
+    function createPalettePicker(currentHex, onSelect) {
+      const row = document.createElement("div");
+      row.className = "palette-row";
+      row.innerHTML = `<span class="palette-label">Renk:</span>`;
+
+      COLOR_PALETTE.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `swatch ${c.hex.toLowerCase() === currentHex.toLowerCase() ? "active" : ""}`;
+        btn.style.backgroundColor = c.hex;
+        btn.title = c.name;
+        btn.setAttribute("aria-label", c.name);
+        btn.addEventListener("click", () => onSelect(c.hex));
+        row.appendChild(btn);
+      });
+      return row;
+    }
+
+    function isNumericType(type) {
+      return type === "counter" || type === "timer";
+    }
+
+    function isCompletedOnDate(habit, dateStr) {
+      if (isNumericType(habit.type)) {
+        return (habit.counts?.[dateStr] || 0) >= (habit.target || 1);
+      }
+      return Array.isArray(habit.doneDates) && habit.doneDates.includes(dateStr);
+    }
+
+    function getStreak(habit, endDateStr) {
+      let streak = 0;
+      let current = endDateStr;
+      while (isCompletedOnDate(habit, current)) {
+        streak++;
+        current = getPreviousDateStr(current);
+      }
+      return streak;
+    }
+
+    function countCompletedInMonth(habit, year, month) {
+      return getMonthDays(year, month).filter((d) => isCompletedOnDate(habit, d)).length;
+    }
+
+    function getOverallStreak(endDateStr, ratio = 0.75) {
+      if (state.habits.length === 0) return 0;
+      let streak = 0;
+      let current = endDateStr;
+      while (true) {
+        const doneCount = state.habits.filter((h) => isCompletedOnDate(h, current)).length;
+        if (doneCount / state.habits.length >= ratio) {
+          streak++;
+          current = getPreviousDateStr(current);
+        } else {
+          break;
+        }
+      }
+      return streak;
+    }
+
+    function toggleCheckDate(habitId, dateStr) {
+      const habit = state.habits.find((h) => h.id === habitId);
+      if (!habit) return;
+      habit.doneDates = habit.doneDates || [];
+      if (habit.doneDates.includes(dateStr)) {
+        habit.doneDates = habit.doneDates.filter((d) => d !== dateStr);
+      } else {
+        habit.doneDates.push(dateStr);
+      }
+      saveState();
+      render();
+    }
+
+    function setNumericValue(habitId, dateStr, rawValue) {
+      const habit = state.habits.find((h) => h.id === habitId);
+      if (!habit) return;
+      habit.counts = habit.counts || {};
+      const num = Number(rawValue);
+      if (Number.isNaN(num) || num <= 0) {
+        delete habit.counts[dateStr];
+      } else {
+        habit.counts[dateStr] = Math.floor(num);
+      }
+      selectedNumeric = { habitId, dateStr };
+      saveState();
+      render();
+    }
+
+    function moveHabit(index, delta) {
+      const targetIdx = index + delta;
+      if (targetIdx < 0 || targetIdx >= state.habits.length) return;
+      const [moved] = state.habits.splice(index, 1);
+      state.habits.splice(targetIdx, 0, moved);
+      saveState();
+      render();
+    }
+
+    function deleteHabitConfirmed(habitId) {
+      state.habits = state.habits.filter((h) => h.id !== habitId);
+      if (selectedNumeric.habitId === habitId) selectedNumeric.habitId = null;
+      if (stopwatch.habitId === habitId) stopwatch = { habitId: null, elapsedSec: 0, running: false, lastTickMs: null };
+      if (editingHabitId === habitId) editingHabitId = null;
+      if (confirmingDeleteId === habitId) confirmingDeleteId = null;
+      saveState();
+      render();
+    }
+
+    function addTemplateToHabits(tpl) {
+      const item = {
+        id: "h_" + Date.now() + "_" + Math.floor(Math.random() * 100),
+        title: tpl.title,
+        type: tpl.type,
+        color: tpl.color
+      };
+      if (isNumericType(tpl.type)) {
+        item.target = tpl.target || 1;
+        item.unit = tpl.unit || "kez";
+        item.counts = {};
+      } else {
+        item.doneDates = [];
+      }
+      state.habits.push(item);
+      state.activeView = "habits";
+      saveState();
+      render();
+    }
+
+    function renderHabitsView(container) {
+      syncStopwatchElapsed();
+
+      const total = state.habits.length;
+      const doneToday = state.habits.filter((h) => isCompletedOnDate(h, todayStr)).length;
+      const pct = total > 0 ? Math.round((doneToday / total) * 100) : 0;
+      const overallStreak = getOverallStreak(todayStr, 0.75);
+      const bestStreak = state.habits.reduce((m, h) => Math.max(m, getStreak(h, todayStr)), 0);
+
+      const summary = document.createElement("div");
+      summary.className = "retro-card summary-grid";
+      summary.innerHTML = `
+        <div class="stat-box">
+          <div class="stat-label">BUGÜN</div>
+          <div class="stat-value">${doneToday}/${total}</div>
+          <div class="stat-sub">%${pct} tamam</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">GENEL SERİ</div>
+          <div class="stat-value">${overallStreak} gün</div>
+          <div class="stat-sub">en az %75 hedef</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">EN İYİ SERİ</div>
+          <div class="stat-value">${bestStreak} gün</div>
+          <div class="stat-sub">aktif rekor</div>
+        </div>
+      `;
+      container.appendChild(summary);
+
+      container.appendChild(createToolbar(true));
+
+      const formCard = document.createElement("form");
+      formCard.className = "retro-card form-grid";
+      formCard.innerHTML = `
+        <div class="form-row">
+          <input type="text" id="new-title" placeholder="Yeni alışkanlık adı..." required />
+          <select id="new-type">
+            <option value="check">Tikli</option>
+            <option value="counter">Sayaçlı</option>
+            <option value="timer">Süreli</option>
+          </select>
+          <input type="number" id="new-target" min="1" value="20" style="display:none;" />
+          <input type="text" id="new-unit" placeholder="birim" value="sayfa" style="width:84px; display:none;" />
+          <button type="submit" class="retro-btn primary">+ Ekle</button>
+        </div>
+      `;
+
+      let draftColor = state.selectedColor || "#7c5dfa";
+      const paletteMount = document.createElement("div");
+      function drawPalette() {
+        paletteMount.innerHTML = "";
+        paletteMount.appendChild(createPalettePicker(draftColor, (hex) => {
+          draftColor = hex;
+          state.selectedColor = hex;
+          saveState();
+          drawPalette();
+        }));
+      }
+      drawPalette();
+      formCard.appendChild(paletteMount);
+
+      const typeSel = formCard.querySelector("#new-type");
+      const targetInp = formCard.querySelector("#new-target");
+      const unitInp = formCard.querySelector("#new-unit");
+
+      typeSel.addEventListener("change", () => {
+        if (typeSel.value === "counter") {
+          targetInp.style.display = "inline-block";
+          targetInp.value = "20";
+          unitInp.style.display = "inline-block";
+          unitInp.value = "sayfa";
+        } else if (typeSel.value === "timer") {
+          targetInp.style.display = "inline-block";
+          targetInp.value = "25";
+          unitInp.style.display = "none";
+          unitInp.value = "dk";
+        } else {
+          targetInp.style.display = "none";
+          unitInp.style.display = "none";
+        }
+      });
+
+      formCard.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = formCard.querySelector("#new-title").value.trim();
+        if (!title) return;
+        const type = typeSel.value;
+        const item = { id: "h_" + Date.now(), title, type, color: draftColor };
+        if (type === "timer") {
+          item.target = Math.max(1, Number(targetInp.value) || 25);
+          item.unit = "dk";
+          item.counts = {};
+        } else if (type === "counter") {
+          item.target = Math.max(1, Number(targetInp.value) || 1);
+          item.unit = unitInp.value.trim() || "kez";
+          item.counts = {};
+        } else {
+          item.doneDates = [];
+        }
+        state.habits.push(item);
+        saveState();
+        render();
+      });
+
+      container.appendChild(formCard);
+
+      const days = getMonthDays(viewYear, viewMonth);
+
+      state.habits.forEach((habit, idx) => {
+        const card = document.createElement("div");
+        card.className = "retro-card";
+
+        const monthDone = countCompletedInMonth(habit, viewYear, viewMonth);
+        const streak = getStreak(habit, todayStr);
+        const numeric = isNumericType(habit.type);
+        const typeLabel = habit.type === "timer"
+          ? `Süreli · ${habit.target} dk`
+          : habit.type === "counter"
+            ? `Sayaç · ${habit.target} ${habit.unit || "kez"}`
+            : "Tikli";
+
+        const defaultActiveDate = days.includes(todayStr) ? todayStr : days[0];
+        const activeDate = numeric
+          ? (selectedNumeric.habitId === habit.id && days.includes(selectedNumeric.dateStr)
+              ? selectedNumeric.dateStr
+              : defaultActiveDate)
+          : null;
+
+        const top = document.createElement("div");
+        top.className = "habit-top";
+        top.innerHTML = `
+          <div>
+            <div class="habit-title">
+              <span class="color-chip" style="background:${habit.color}"></span>
+              <span>${habit.title}</span>
+            </div>
+            <div class="habit-meta">${typeLabel} · Ay: <b>${monthDone}</b>/${days.length} · Seri: <b>${streak}</b></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="retro-btn up-btn" ${idx === 0 ? "disabled" : ""}>↑</button>
+            <button type="button" class="retro-btn down-btn" ${idx === state.habits.length - 1 ? "disabled" : ""}>↓</button>
+            <button type="button" class="retro-btn edit-btn">Düzenle</button>
+            <button type="button" class="retro-btn danger del-btn">Sil</button>
+          </div>
+        `;
+
+        top.querySelector(".up-btn").addEventListener("click", () => moveHabit(idx, -1));
+        top.querySelector(".down-btn").addEventListener("click", () => moveHabit(idx, 1));
+        top.querySelector(".edit-btn").addEventListener("click", () => {
+          confirmingDeleteId = null;
+          editingHabitId = editingHabitId === habit.id ? null : habit.id;
+          render();
+        });
+        top.querySelector(".del-btn").addEventListener("click", () => {
+          editingHabitId = null;
+          confirmingDeleteId = confirmingDeleteId === habit.id ? null : habit.id;
+          render();
+        });
+        card.appendChild(top);
+
+        if (editingHabitId === habit.id) {
+          const editBox = document.createElement("div");
+          editBox.className = "inline-panel";
+          let tempColor = habit.color;
+
+          editBox.innerHTML = `
+            <div class="form-row">
+              <input type="text" class="edit-title-inp" value="${habit.title.replace(/"/g, "&quot;")}" />
+              ${numeric ? `<input type="number" class="edit-target-inp" min="1" value="${habit.target || 1}" title="Hedef" />` : ""}
+              <button type="button" class="retro-btn primary save-edit-btn">Kaydet</button>
+              <button type="button" class="retro-btn cancel-edit-btn">Vazgeç</button>
+            </div>
+          `;
+
+          const editPaletteMount = document.createElement("div");
+          function drawEditPalette() {
+            editPaletteMount.innerHTML = "";
+            editPaletteMount.appendChild(createPalettePicker(tempColor, (hex) => {
+              tempColor = hex;
+              drawEditPalette();
+            }));
+          }
+          drawEditPalette();
+          editBox.appendChild(editPaletteMount);
+
+          editBox.querySelector(".save-edit-btn").addEventListener("click", () => {
+            const nextTitle = editBox.querySelector(".edit-title-inp").value.trim();
+            if (nextTitle) habit.title = nextTitle;
+            habit.color = tempColor;
+            if (numeric) {
+              const nextTarget = Number(editBox.querySelector(".edit-target-inp")?.value);
+              if (nextTarget > 0) habit.target = Math.floor(nextTarget);
+            }
+            editingHabitId = null;
+            saveState();
+            render();
+          });
+
+          editBox.querySelector(".cancel-edit-btn").addEventListener("click", () => {
+            editingHabitId = null;
+            render();
+          });
+
+          card.appendChild(editBox);
+        }
+
+        if (confirmingDeleteId === habit.id) {
+          const delBox = document.createElement("div");
+          delBox.className = "inline-panel";
+          delBox.innerHTML = `
+            <div style="font-size:0.84rem; font-weight:700;">"${habit.title}" kaydını silmek istediğine emin misin?</div>
+            <div class="actions">
+              <button type="button" class="retro-btn danger confirm-del-btn">Evet, Sil</button>
+              <button type="button" class="retro-btn cancel-del-btn">Vazgeç</button>
+            </div>
+          `;
+          delBox.querySelector(".confirm-del-btn").addEventListener("click", () => deleteHabitConfirmed(habit.id));
+          delBox.querySelector(".cancel-del-btn").addEventListener("click", () => {
+            confirmingDeleteId = null;
+            render();
+          });
+          card.appendChild(delBox);
+        }
+
+        if (state.viewMode === "list") {
+          const pctMonth = Math.round((monthDone / days.length) * 100);
+          const todayDone = isCompletedOnDate(habit, todayStr);
+          const row = document.createElement("div");
+          row.className = "list-summary";
+          row.innerHTML = `
+            <span style="font-size:0.8rem; font-weight:900;">%${pctMonth}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${pctMonth}%; background:${habit.color};"></div>
+            </div>
+          `;
+
+          if (!numeric) {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "retro-btn";
+            if (todayDone) {
+              btn.style.background = habit.color;
+              btn.style.borderColor = habit.color;
+              btn.style.color = "#fff";
+            }
+            btn.textContent = todayDone ? "Bugün Tamam ✓" : "İşaretle";
+            btn.addEventListener("click", () => toggleCheckDate(habit.id, todayStr));
+            row.appendChild(btn);
+          } else {
+            const valToday = habit.counts?.[todayStr] || 0;
+            const target = habit.target || 1;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "retro-btn";
+            if (todayDone) {
+              btn.style.background = habit.color;
+              btn.style.borderColor = habit.color;
+              btn.style.color = "#fff";
+            }
+            btn.textContent = `${valToday}/${target}`;
+            btn.addEventListener("click", () => {
+              state.viewMode = "grid";
+              selectedNumeric = { habitId: habit.id, dateStr: todayStr };
+              saveState();
+              render();
+            });
+            row.appendChild(btn);
+          }
+
+          card.appendChild(row);
+        } else {
+          const grid = document.createElement("div");
+          grid.className = "grid";
+
+          for (const dateStr of days) {
+            const dayNum = Number(dateStr.split("-")[2]);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = dayNum;
+            btn.className = "day-box";
+
+            if (dateStr === todayStr) btn.classList.add("today");
+
+            if (numeric) {
+              const val = habit.counts?.[dateStr] || 0;
+              const done = val >= (habit.target || 1);
+              btn.title = `${formatDisplayDate(dateStr)} — ${val}/${habit.target} ${habit.unit || "kez"}`;
+
+              if (done) {
+                btn.classList.add("done");
+                btn.style.backgroundColor = habit.color;
+              } else if (val > 0) {
+                btn.classList.add("partial");
+                btn.style.borderColor = habit.color;
+                btn.style.color = habit.color;
+              }
+              if (dateStr === activeDate) btn.classList.add("selected");
+
+              btn.addEventListener("click", () => {
+                selectedNumeric = { habitId: habit.id, dateStr };
+                render();
+              });
+            } else {
+              const done = isCompletedOnDate(habit, dateStr);
+              btn.title = formatDisplayDate(dateStr);
+              if (done) {
+                btn.classList.add("done");
+                btn.style.backgroundColor = habit.color;
+              }
+              btn.addEventListener("click", () => toggleCheckDate(habit.id, dateStr));
+            }
+
+            grid.appendChild(btn);
+          }
+
+          card.appendChild(grid);
+        }
+
+        if (numeric && state.viewMode === "grid") {
+          const val = habit.counts?.[activeDate] || 0;
+          const target = habit.target || 1;
+          const unit = habit.unit || (habit.type === "timer" ? "dk" : "kez");
+
+          const bar = document.createElement("div");
+          bar.className = "counter-bar";
+          bar.innerHTML = `
+            <div>Gün: <b>${formatDisplayDate(activeDate)}</b> · <b>${val}</b>/${target} ${unit}</div>
+            <div class="actions">
+              <input type="number" class="val-input" min="0" value="${val}" style="width:72px; padding:5px 7px;" />
+              <button type="button" class="retro-btn set-btn">Kaydet</button>
+              <button type="button" class="retro-btn done-target-btn">Hedef (${target})</button>
+              <button type="button" class="retro-btn clear-val-btn">Sıfırla</button>
+            </div>
+          `;
+
+          const valInput = bar.querySelector(".val-input");
+          bar.querySelector(".set-btn").addEventListener("click", () => setNumericValue(habit.id, activeDate, valInput.value));
+          valInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              setNumericValue(habit.id, activeDate, valInput.value);
+            }
+          });
+          bar.querySelector(".done-target-btn").addEventListener("click", () => setNumericValue(habit.id, activeDate, target));
+          bar.querySelector(".clear-val-btn").addEventListener("click", () => setNumericValue(habit.id, activeDate, 0));
+          card.appendChild(bar);
+
+          if (habit.type === "timer") {
+            const isActive = stopwatch.habitId === habit.id;
+            const sec = isActive ? stopwatch.elapsedSec : 0;
+            const running = isActive && stopwatch.running;
+
+            const sw = document.createElement("div");
+            sw.className = "stopwatch-box";
+            sw.innerHTML = `
+              <div>
+                <span style="font-size:0.78rem; color:var(--muted);">Süre:</span>
+                <span class="stopwatch-time" style="color:${habit.color}" data-sw-display="${habit.id}">${formatDuration(sec)}</span>
+              </div>
+              <div class="actions">
+                <button type="button" class="retro-btn sw-toggle">${running ? "Duraklat" : "Başlat"}</button>
+                <button type="button" class="retro-btn sw-apply">Süreyi İşle</button>
+                <button type="button" class="retro-btn sw-reset">Sıfırla</button>
+              </div>
+            `;
+
+            sw.querySelector(".sw-toggle").addEventListener("click", () => toggleStopwatch(habit.id));
+            sw.querySelector(".sw-apply").addEventListener("click", () => applyStopwatchToHabit(habit.id, activeDate));
+            sw.querySelector(".sw-reset").addEventListener("click", () => resetStopwatch(habit.id));
+            card.appendChild(sw);
+          }
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function refreshWaterDomInPlace(dateStr) {
+      const currentMl = state.water.logs[dateStr] || 0;
+      const targetMl = Math.max(250, state.water.targetMl || 2000);
+      const totalPct = Math.round((currentMl / targetMl) * 100);
+      const jugCount = Math.max(1, Math.ceil(currentMl / targetMl));
+
+      const bigEl = document.getElementById("water-amount-text");
+      if (bigEl) {
+        bigEl.textContent = `${currentMl} / ${targetMl} ml (%${totalPct})`;
+      }
+
+      const jugsRow = document.getElementById("water-jugs-row");
+      if (jugsRow) {
+        jugsRow.innerHTML = "";
+        for (let i = 0; i < jugCount; i++) {
+          const jugStart = i * targetMl;
+          const jugFill = Math.max(0, Math.min(100, Math.round(((currentMl - jugStart) / targetMl) * 100)));
+
+          const wrap = document.createElement("div");
+          wrap.className = "jug-wrap";
+          wrap.innerHTML = `
+            <div class="jug-cap"></div>
+            <div class="jug-neck"></div>
+            <div class="jug-body" title="Damacana #${i + 1}: %${jugFill}">
+              <div class="jug-liquid" style="height:${jugFill}%;">
+                <div class="jug-wave"></div>
+              </div>
+              <div class="jug-pct">%${jugFill}</div>
+            </div>
+            <div style="font-size:0.7rem; font-weight:700; color:var(--muted);">#${i + 1}</div>
+          `;
+          jugsRow.appendChild(wrap);
+        }
+      }
+
+      const doneBtn = document.querySelector(`[data-water-day="${dateStr}"]`);
+      if (doneBtn) {
+        const isDone = currentMl >= targetMl;
+        doneBtn.classList.toggle("done", isDone);
+        doneBtn.classList.toggle("partial", !isDone && currentMl > 0);
+        doneBtn.style.backgroundColor = isDone ? "var(--water)" : "";
+        doneBtn.style.borderColor = (!isDone && currentMl > 0) ? "var(--water)" : "";
+        doneBtn.style.color = (!isDone && currentMl > 0) ? "var(--water)" : "";
+        doneBtn.title = `${formatDisplayDate(dateStr)} — ${currentMl}/${targetMl} ml`;
+      }
+
+      const days = getMonthDays(viewYear, viewMonth);
+      const monthDoneEl = document.getElementById("water-month-done");
+      if (monthDoneEl) {
+        const count = days.filter((d) => (state.water.logs[d] || 0) >= targetMl).length;
+        monthDoneEl.textContent = `${count}/${days.length}`;
+      }
+    }
+
+    function resetWater(dateStr) {
+      delete state.water.logs[dateStr];
+      saveState();
+      refreshWaterDomInPlace(dateStr);
+    }
+
+    function addWater(dateStr, deltaMl) {
+      const current = state.water.logs[dateStr] || 0;
+      const next = Math.max(0, current + deltaMl);
+      if (next === 0) delete state.water.logs[dateStr];
+      else state.water.logs[dateStr] = next;
+      saveState();
+      refreshWaterDomInPlace(dateStr);
+    }
+
+    function renderWaterView(container) {
+      container.appendChild(createToolbar(false));
+
+      const days = getMonthDays(viewYear, viewMonth);
+      if (!days.includes(selectedWaterDate)) {
+        selectedWaterDate = days.includes(todayStr) ? todayStr : days[0];
+      }
+
+      const currentMl = state.water.logs[selectedWaterDate] || 0;
+      const targetMl = Math.max(250, state.water.targetMl || 2000);
+      const totalPct = Math.round((currentMl / targetMl) * 100);
+
+      const card = document.createElement("div");
+      card.className = "retro-card";
+      card.innerHTML = `
+        <div class="water-stage">
+          <div class="jugs-row" id="water-jugs-row"></div>
+
+          <div>
+            <div class="habit-title" style="color:var(--water);">Su Takibi · ${formatDisplayDate(selectedWaterDate)}</div>
+            <div class="water-big" id="water-amount-text">${currentMl} / ${targetMl} ml (%${totalPct})</div>
+
+            <div class="water-btn-group">
+              <button type="button" class="retro-btn water-add-btn" id="w-p200">+200 ml</button>
+              <button type="button" class="retro-btn water-add-btn" id="w-p250">+250 ml</button>
+              <button type="button" class="retro-btn water-add-btn" id="w-p500">+500 ml</button>
+            </div>
+
+            <div class="water-btn-group">
+              <button type="button" class="retro-btn" id="w-m200">-200 ml</button>
+              <button type="button" class="retro-btn" id="w-m250">-250 ml</button>
+              <button type="button" class="retro-btn" id="w-m500">-500 ml</button>
+              <button type="button" class="retro-btn danger" id="w-reset">Sıfırla</button>
+            </div>
+
+            <div class="form-row" style="margin-top:10px;">
+              <label style="font-size:0.78rem; font-weight:700; color:var(--muted);">Günlük Hedef (ml):</label>
+              <input type="number" id="water-target-input" min="250" step="50" value="${targetMl}" />
+              <button type="button" class="retro-btn" id="water-save-cfg">Kaydet</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      card.querySelector("#w-p200").addEventListener("click", () => addWater(selectedWaterDate, 200));
+      card.querySelector("#w-p250").addEventListener("click", () => addWater(selectedWaterDate, 250));
+      card.querySelector("#w-p500").addEventListener("click", () => addWater(selectedWaterDate, 500));
+      card.querySelector("#w-m200").addEventListener("click", () => addWater(selectedWaterDate, -200));
+      card.querySelector("#w-m250").addEventListener("click", () => addWater(selectedWaterDate, -250));
+      card.querySelector("#w-m500").addEventListener("click", () => addWater(selectedWaterDate, -500));
+      card.querySelector("#w-reset").addEventListener("click", (e) => {
+        e.preventDefault();
+        resetWater(selectedWaterDate);
+      });
+
+      card.querySelector("#water-save-cfg").addEventListener("click", () => {
+        const t = Number(card.querySelector("#water-target-input").value);
+        if (t >= 250) {
+          state.water.targetMl = t;
+          saveState();
+          render();
+        }
+      });
+
+      container.appendChild(card);
+
+      const monthDone = days.filter((d) => (state.water.logs[d] || 0) >= targetMl).length;
+      const gridCard = document.createElement("div");
+      gridCard.className = "retro-card";
+      gridCard.innerHTML = `
+        <div class="habit-top">
+          <div>
+            <div class="habit-title" style="color:var(--water);">Aylık Su Izgarası</div>
+            <div class="habit-meta">Hedef tutturulan: <b id="water-month-done">${monthDone}/${days.length}</b> gün</div>
+          </div>
+        </div>
+      `;
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      for (const dateStr of days) {
+        const dayNum = Number(dateStr.split("-")[2]);
+        const val = state.water.logs[dateStr] || 0;
+        const done = val >= targetMl;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = dayNum;
+        btn.className = "day-box";
+        btn.dataset.waterDay = dateStr;
+        btn.title = `${formatDisplayDate(dateStr)} — ${val}/${targetMl} ml`;
+
+        if (dateStr === todayStr) btn.classList.add("today");
+        if (dateStr === selectedWaterDate) btn.classList.add("selected");
+
+        if (done) {
+          btn.classList.add("done");
+          btn.style.backgroundColor = "var(--water)";
+        } else if (val > 0) {
+          btn.classList.add("partial");
+          btn.style.borderColor = "var(--water)";
+          btn.style.color = "var(--water)";
+        }
+
+        btn.addEventListener("click", () => {
+          selectedWaterDate = dateStr;
+          render();
+        });
+        grid.appendChild(btn);
+      }
+
+      gridCard.appendChild(grid);
+      container.appendChild(gridCard);
+
+      refreshWaterDomInPlace(selectedWaterDate);
+    }
+
+    function renderExploreView(container) {
+      const intro = document.createElement("div");
+      intro.className = "retro-card";
+      intro.innerHTML = `
+        <div class="habit-title">Keşfet · Hazır Alışkanlık Şablonları</div>
+        <div class="habit-meta">Tek tıkla listene ekle, rengini ve hedefini dilediğin gibi düzenle.</div>
+      `;
+      container.appendChild(intro);
+
+      const grid = document.createElement("div");
+      grid.className = "explore-grid";
+
+      EXPLORE_TEMPLATES.forEach((tpl) => {
+        const tCard = document.createElement("div");
+        tCard.className = "template-card";
+        const detail = tpl.type === "timer"
+          ? `Hedef: ${tpl.target} dk`
+          : tpl.type === "counter"
+            ? `Hedef: ${tpl.target} ${tpl.unit}`
+            : "Günlük tik";
+
+        tCard.innerHTML = `
+          <div>
+            <span class="template-tag">${tpl.tag}</span>
+            <div class="habit-title">
+              <span class="color-chip" style="background:${tpl.color}"></span>
+              <span>${tpl.title}</span>
+            </div>
+            <div class="habit-meta">${detail}</div>
+          </div>
+        `;
+
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "retro-btn";
+        addBtn.style.background = tpl.color;
+        addBtn.style.borderColor = tpl.color;
+        addBtn.style.color = "#fff";
+        addBtn.textContent = "+ Listeye Ekle";
+        addBtn.addEventListener("click", () => addTemplateToHabits(tpl));
+
+        tCard.appendChild(addBtn);
+        grid.appendChild(tCard);
+      });
+
+      container.appendChild(grid);
+    }
+
+    function render() {
+      const appEl = document.getElementById("app");
+      if (!appEl) return;
+
+      try {
+        appEl.innerHTML = "";
+
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.view === state.activeView);
+        });
+
+        if (state.activeView === "water") {
+          renderWaterView(appEl);
+        } else if (state.activeView === "explore") {
+          renderExploreView(appEl);
+        } else {
+          renderHabitsView(appEl);
+        }
+      } catch (err) {
+        appEl.innerHTML = `
+          <div class="retro-card">
+            <div class="habit-title" style="color:var(--danger);">Çalışma Hatası</div>
+            <div class="habit-meta">${String(err && err.message ? err.message : err)}</div>
+            <div class="actions" style="margin-top:10px;">
+              <button type="button" class="retro-btn danger" id="reset-app-state">Veriyi Sıfırla ve Yenile</button>
+            </div>
+          </div>
+        `;
+        const resetBtn = document.getElementById("reset-app-state");
+        if (resetBtn) {
+          resetBtn.addEventListener("click", () => {
+            localStorage.removeItem(STORAGE_KEY);
+            state = cloneData(defaultState);
+            render();
+          });
+        }
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
